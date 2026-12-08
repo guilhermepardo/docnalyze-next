@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/ui/navbar";
 import SyncfusionLicense from "@/components/syncfusion-license";
+import RealtimeProvider from "@/components/realtime/realtime-provider";
+import { getSessionUserId } from "@/lib/session";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -17,9 +19,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex flex-col">
         <SyncfusionLicense />
-        <Navbar />
 
-        {children}
+        {/* Not awaited: the session is read in the provider's own Suspense boundary. */}
+        <RealtimeProvider userId={getSessionUserId()}>
+          <Navbar />
+
+          {children}
+        </RealtimeProvider>
       </body>
     </html>
   );
