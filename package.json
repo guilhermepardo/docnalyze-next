@@ -10,6 +10,14 @@
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
+    "@syncfusion/ej2-base": "^35.2.15",
+    "@syncfusion/ej2-material3-theme": "^35.2.17",
+    "@syncfusion/ej2-react-documenteditor": "^35.2.17",
+    "@syncfusion/ej2-react-dropdowns": "^35.2.17",
+    "@syncfusion/ej2-react-pdfviewer": "^35.2.17",
+    "@syncfusion/ej2-react-popups": "^35.2.17",
+    "@syncfusion/ej2-react-spreadsheet": "^35.2.17",
+    "@syncfusion/ej2-react-treegrid": "^35.2.17",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

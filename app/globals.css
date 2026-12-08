@@ -64,6 +64,21 @@
   --field-disabled: var(--background-mute);
 }
 
+/*
+ * Point Syncfusion's dark-mode surfaces at the same warm charcoal so grids and dialogs match
+ * the page. Syncfusion takes these as "r, g, b" triplets. :root.e-dark-mode beats the theme's
+ * own .e-dark-mode block regardless of CSS load order.
+ * Depends on Syncfusion internals (--color-sf-*): re-check when upgrading @syncfusion packages.
+ */
+:root.e-dark-mode {
+  --color-sf-surface: 35, 33, 32; /* #232120 */
+  --color-sf-surface-variant: 35, 33, 32;
+  --color-sf-on-surface: 245, 242, 239; /* #f5f2ef */
+  --color-sf-on-surface-variant: 201, 196, 191; /* #c9c4bf */
+  --color-sf-on-background: 245, 242, 239;
+  --color-sf-outline-variant: 58, 54, 52; /* #3a3634 */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-background-soft: var(--background-soft);

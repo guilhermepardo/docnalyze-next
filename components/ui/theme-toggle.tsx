@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect } from 'react'
-import { readStoredTheme, THEME_STORAGE_KEY } from '@/lib/theme'
+import { applyTheme, readStoredTheme, THEME_STORAGE_KEY } from '@/lib/theme'
 
 const iconProps = {
     viewBox: '0 0 24 24',
@@ -17,13 +17,12 @@ const iconProps = {
 
 export default function ThemeToggle() {
     useLayoutEffect(() => {
-        document.documentElement.dataset.theme = readStoredTheme()
+        applyTheme(readStoredTheme())
     }, [])
 
     function toggleTheme() {
-        const root = document.documentElement
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
-        root.dataset.theme = next
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+        applyTheme(next)
         try {
             localStorage.setItem(THEME_STORAGE_KEY, next)
         } catch {}
