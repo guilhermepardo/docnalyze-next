@@ -1,9 +1,9 @@
 'use client';
 
-import AuthOptionLink from "@/components/ui/auth/auth-option-link";
+import AuthOptionLink from "../_components/auth-option-link";
+import AuthTitle from "../_components/auth-title";
 import { startTransition, useActionState } from "react";
 import { resendVerificationMail } from "../actions";
-import AuthTitle from "@/components/ui/auth/auth-title";
 
 
 export default function SignUpSuccess({ email }: { email: string }) {

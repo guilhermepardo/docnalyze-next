@@ -36,6 +36,10 @@
   --nav: var(--primary);
   --nav-foreground: #ffffff;
   --nav-hover: rgba(255, 255, 255, 0.16);
+
+  /* Sidebar hover: light red tint with dark red text (the current page uses the solid nav red) */
+  --sidebar-hover: #fbe4e1;
+  --sidebar-hover-foreground: #a5301f;
 }
 
 [data-theme="dark"] {
@@ -62,6 +66,9 @@
   --field-border-hover: #9a928b;
   --field-placeholder: #8f8882;
   --field-disabled: var(--background-mute);
+
+  --sidebar-hover: rgba(192, 57, 43, 0.22);
+  --sidebar-hover-foreground: #f5f2ef;
 }
 
 @theme inline {
@@ -90,6 +97,8 @@
   --color-nav: var(--nav);
   --color-nav-foreground: var(--nav-foreground);
   --color-nav-hover: var(--nav-hover);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-hover-foreground: var(--sidebar-hover-foreground);
 
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
     Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;

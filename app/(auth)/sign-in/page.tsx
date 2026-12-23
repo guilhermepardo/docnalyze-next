@@ -1,14 +1,15 @@
 'use client'
 
-import AuthOptionLink from "@/components/ui/auth/auth-option-link";
-import AuthButton from "@/components/ui/auth/auth-button";
-import AuthInput from "@/components/ui/auth/auth-input";
+import AuthOptionLink from "../_components/auth-option-link";
+import AuthButton from "../_components/auth-button";
+import AuthInput from "../_components/auth-input";
+import AuthTitle from "../_components/auth-title";
+import AuthOptions from "../_components/auth-options";
+
 import { ChangeEvent, SubmitEvent, startTransition, useActionState, useState } from "react";
-import AuthOptions from "@/components/ui/auth/auth-options";
 
 import { signIn } from "../actions";
-import AuthTitle from "@/components/ui/auth/auth-title";
-import GoogleLoginButton from "../google-login-button";
+import GoogleLoginButton from "../_components/google-login-button";
 
 export default function SignIn() {
 

@@ -1,4 +1,4 @@
-import LineDivider from "../line-divider";
+import LineDivider from "@/components/ui/line-divider";
 
 export default function AuthOptions({children, }: { children: React.ReactNode; }) {
 
