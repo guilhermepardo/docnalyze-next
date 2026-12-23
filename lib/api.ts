@@ -1,5 +1,6 @@
 import 'server-only'
-import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { getSession } from './session'
 
 type Query = Record<string, string | number | boolean | undefined>
 
@@ -25,7 +26,7 @@ async function request<T>(
         if (value !== undefined) url.searchParams.set(key, String(value))
     }
 
-    const token = (await cookies()).get('token')?.value
+    const token = (await getSession())?.token
 
     const res = await fetch(url, {
         method,
@@ -36,6 +37,10 @@ async function request<T>(
         },
         body: body === undefined ? undefined : JSON.stringify(body),
     })
+
+    // The session looked valid but the API refused its token (revoked, refreshed elsewhere,
+    // rotated secret): clear it. Without a token, a 401 is the endpoint's own answer (bad credentials).
+    if (res.status === 401 && token) redirect('/session-expired')
 
     if (res.status === 204) return undefined as T
 

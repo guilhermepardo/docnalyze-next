@@ -1,25 +1,9 @@
 'use server'
 
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { api, ApiError } from '@/lib/api'
-
-export type User = {
-    id: string
-    first_name: string
-    last_name: string
-    email: string
-    email_verified_at: string | null
-    created_at: string
-    updated_at: string
-}
-
-type TokenResponse = {
-    access_token: string
-    token_type: 'bearer'
-    expires_in: number // seconds
-    user: User
-}
+import type { User } from '@/lib/dal'
+import { createSession, deleteSession, type TokenResponse } from '@/lib/session'
 
 export type AuthState =
     | {
@@ -29,16 +13,6 @@ export type AuthState =
           email?: string
       }
     | undefined
-
-async function saveToken({ access_token, expires_in }: TokenResponse) {
-    (await cookies()).set('token', access_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: expires_in,
-    })
-}
 
 function toState(e: unknown, email?: string): AuthState {
     if (e instanceof ApiError) {
@@ -51,7 +25,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
     const email = String(formData.get('email') ?? '')
 
     try {
-        await saveToken(await api.post<TokenResponse>('/auth/login', {
+        await createSession(await api.post<TokenResponse>('/auth/login', {
             email,
             password: formData.get('password'),
         }))
@@ -84,7 +58,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
 
 export async function signInWithGoogle(credential: string): Promise<AuthState> {
     try {
-        await saveToken(await api.post<TokenResponse>('/auth/google', { id_token: credential }))
+        await createSession(await api.post<TokenResponse>('/auth/google', { id_token: credential }))
     } catch (e) {
         return toState(e)
     }
@@ -103,4 +77,14 @@ export async function resendVerificationMail(_prev: AuthState, email: string): P
         return toState(e);
     }
 
+}
+
+export async function signOut(): Promise<void> {
+    try {
+        // Blacklists the token on the API. A failure (already expired, API down) still signs out locally.
+        await api.post('/auth/logout')
+    } catch {}
+
+    await deleteSession()
+    redirect('/sign-in')
 }
