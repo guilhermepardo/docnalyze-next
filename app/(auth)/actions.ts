@@ -33,7 +33,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
         return toState(e, email)
     }
 
-    redirect('/')
+    redirect('/upload')
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -63,7 +63,7 @@ export async function signInWithGoogle(credential: string): Promise<AuthState> {
         return toState(e)
     }
 
-    redirect('/')
+    redirect('/upload')
 }
 
 export async function resendVerificationMail(_prev: AuthState, email: string): Promise<AuthState> {

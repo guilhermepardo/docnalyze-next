@@ -1,9 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { SESSION_COOKIE, cookieOptions, decrypt, encrypt, refresh, shouldRefresh } from '@/lib/session'
 
-// Everything not listed here needs a session.
-const PUBLIC_ROUTES = new Set(['/'])
-// Public, but a signed-in user is sent home instead.
+// Everything not listed here needs a session. A signed-in user is sent to the upload page instead.
 const AUTH_ROUTES = new Set(['/sign-in', '/sign-up', '/forgot-password'])
 
 /**
@@ -29,10 +27,11 @@ export default async function proxy(req: NextRequest) {
     }
 
     let res: NextResponse
-    if (!session && !PUBLIC_ROUTES.has(path) && !AUTH_ROUTES.has(path)) {
+    if (!session && !AUTH_ROUTES.has(path)) {
         res = NextResponse.redirect(new URL('/sign-in', req.nextUrl))
-    } else if (session && AUTH_ROUTES.has(path)) {
-        res = NextResponse.redirect(new URL('/', req.nextUrl))
+    } else if (session && (path === '/' || AUTH_ROUTES.has(path))) {
+        // There is no page at /: it only leads to the upload page or, signed out, to /sign-in.
+        res = NextResponse.redirect(new URL('/upload', req.nextUrl))
     } else if (renewed) {
         // Hand the new cookie to this request's render too, not just to the browser.
         req.cookies.set(SESSION_COOKIE, renewed)
