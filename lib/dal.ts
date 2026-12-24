@@ -27,6 +27,11 @@ export const verifySession = cache(async (): Promise<{ userId: string }> => {
     return { userId: session.userId }
 })
 
+/** From the session cookie alone, without asking the API: null when signed out. */
+export const getOptionalUserId = cache(async (): Promise<string | null> => {
+    return (await readSession())?.userId ?? null
+})
+
 /** For UI that only adapts to the visitor, like the navbar: null when signed out. */
 export const getOptionalUser = cache(async (): Promise<User | null> => {
     if (!(await readSession())) return null

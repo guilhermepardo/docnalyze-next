@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
+import Realtime from "@/components/realtime";
 import Navbar from "@/components/ui/navbar";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -18,6 +20,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
 
         {children}
+
+        <Suspense fallback={null}>
+          <Realtime />
+        </Suspense>
       </body>
     </html>
   );
