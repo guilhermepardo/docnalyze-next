@@ -2,14 +2,29 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Suspense } from 'react';
 
-export default function SidebarLink({ label, href, iconPath }: { label: string, href: string, iconPath: string }) {
+type SidebarLinkProps = { label: string, href: string, iconPath: string };
 
-    href = !href.startsWith('/') ? `/${href}` : href;
+export default function SidebarLink(props: SidebarLinkProps) {
+    return (
+        // The path of a dynamic route (e.g. /documents/[fileId]/view) is unknown when it is prerendered:
+        // until it is, the link shows without its highlight.
+        <Suspense fallback={<LinkContent {...props} current={false} />}>
+            <CurrentAwareLink {...props} />
+        </Suspense>
+    )
+}
+
+function CurrentAwareLink(props: SidebarLinkProps) {
     const pathname = usePathname();
-    // Nested pages (e.g. /documents/[document]) still mark their section as current.
-    const current = pathname === href || pathname.startsWith(`${href}/`);
+    // Nested pages (e.g. /documents/[fileId]/view) still mark their section as current.
+    const current = pathname === props.href || pathname.startsWith(`${props.href}/`);
 
+    return <LinkContent {...props} current={current} />
+}
+
+function LinkContent({ label, href, iconPath, current }: SidebarLinkProps & { current: boolean }) {
     // Hover is a light red tint, so the solid red stays reserved for the current page.
     const stateClasses = current
         ? 'bg-nav font-semibold text-nav-foreground'

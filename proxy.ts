@@ -48,8 +48,9 @@ export default async function proxy(req: NextRequest) {
 
 export const config = {
     matcher: [
-        // Skip Next.js internals, the session-expired handler and static assets. Also channel auth: it
-        // checks the session itself, and must not race a page request to refresh the same token.
-        '/((?!_next/static|_next/image|session-expired$|broadcasting/auth$|.*\\.(?:ico|png|jpe?g|gif|svg|webp|txt|xml)$).*)',
+        // Skip Next.js internals, the session-expired handler and static assets. Also channel auth
+        // and the PDF viewer's requests: they check the session themselves, and must not race a page request
+        // (or, for the viewer's many parallel ones, each other) to refresh the same token.
+        '/((?!_next/static|_next/image|session-expired$|broadcasting/auth$|pdfviewer/|.*\\.(?:ico|png|jpe?g|gif|svg|webp|txt|xml)$).*)',
     ],
 }

@@ -1,6 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useState } from 'react'
+import ContextMenu from '@/components/ui/context-menu'
+import { viewFileHref } from '@/lib/file-links'
 import { forgetUpload, useUploads } from '@/lib/uploads'
 import Button from './button'
 import DeleteFileDialog from './delete-file-dialog'
@@ -8,9 +11,12 @@ import UploadStatus from './upload-status'
 
 /** The files uploaded since sign-in, newest first. */
 export default function UploadList() {
+    const router = useRouter()
     const uploads = useUploads()
     const [deletingId, setDeletingId] = useState<string | null>(null)
     const [notice, setNotice] = useState('')
+    const [menu, setMenu] = useState<{ fileId: string, name: string, x: number, y: number } | null>(null)
+    const closeMenu = useCallback(() => setMenu(null), [])
 
     const deleting = uploads.find((upload) => upload.id === deletingId)
 
@@ -21,7 +27,15 @@ export default function UploadList() {
             {uploads.length > 0 && (
                 <ul aria-label="Uploaded files">
                     {uploads.map(({ id, name, folder, status, reason, fileId, stalled }) => (
-                        <li key={id} className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border py-1.5">
+                        <li
+                            key={id}
+                            // Only once the API has recorded the file: until then there is nothing to view.
+                            onContextMenu={fileId ? (e) => {
+                                e.preventDefault()
+                                setMenu({ fileId, name, x: e.clientX, y: e.clientY })
+                            } : undefined}
+                            className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border py-1.5"
+                        >
                             <span className="wrap-anywhere">{name}</span>
                             <span className="opacity-75 wrap-anywhere">in {folder ?? 'My files (root folder)'}</span>
                             <UploadStatus status={status} />
@@ -46,6 +60,16 @@ export default function UploadList() {
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {menu && (
+                <ContextMenu
+                    x={menu.x}
+                    y={menu.y}
+                    label={menu.name}
+                    items={[{ label: 'View File', onSelect: () => router.push(viewFileHref(menu.fileId, menu.name)) }]}
+                    onClose={closeMenu}
+                />
             )}
 
             {deleting?.fileId && (

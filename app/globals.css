@@ -77,6 +77,19 @@
   --sidebar-hover-foreground: #f5f2ef;
 }
 
+/*
+ * Syncfusion's dark surfaces, as "r, g, b" triplets of the colours above. Relies on its internal
+ * variables: check them when upgrading @syncfusion packages.
+ */
+:root.e-dark-mode {
+  --color-sf-surface: 35, 33, 32;
+  --color-sf-surface-variant: 35, 33, 32;
+  --color-sf-on-surface: 245, 242, 239;
+  --color-sf-on-surface-variant: 201, 196, 191;
+  --color-sf-on-background: 245, 242, 239;
+  --color-sf-outline-variant: 58, 54, 52;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-background-soft: var(--background-soft);

@@ -1,9 +1,8 @@
 import { unstable_rethrow } from 'next/navigation'
 import { ApiError } from '@/lib/api'
 import { verifySession } from '@/lib/dal'
-import { fileTypeOf } from '@/lib/file-types'
 import { getRecentFiles, type FileUser, type RecentFile } from '@/lib/files'
-import { filtersHref, type RecentFilters } from '../filters'
+import type { RecentFilters } from '../filters'
 import RecentTable, { type RecentRow } from './recent-table'
 
 export default async function RecentList({ filters }: { filters: RecentFilters }) {
@@ -32,8 +31,7 @@ export default async function RecentList({ filters }: { filters: RecentFilters }
             : <p>No recent files yet. Files you open or share, and files shared with you, show up here.</p>
     }
 
-    // The key clears the table's error message when the filters change.
-    return <RecentTable key={filtersHref(filters)} rows={files.map(toRow)} />
+    return <RecentTable rows={files.map(toRow)} />
 }
 
 function toRow(file: RecentFile): RecentRow {
@@ -41,7 +39,6 @@ function toRow(file: RecentFile): RecentRow {
     return {
         id: file.id,
         name: file.original_filename,
-        fileType: fileTypeOf(file),
         owner: isOwn ? null : fullName(file.owner),
         activityAt: file.last_activity?.at ?? file.last_accessed_at,
         activity: describeActivity(file, isOwn),

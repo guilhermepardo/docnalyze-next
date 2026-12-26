@@ -21,9 +21,7 @@ export type FileActivity = {
 
 export type RecentFile = {
     id: string
-    public_id: string
     original_filename: string
-    format: string | null
     owner: FileUser
     /** Only on the user's own files (null for the root folder): its absence marks a file shared with them. */
     folder_id?: string | null
