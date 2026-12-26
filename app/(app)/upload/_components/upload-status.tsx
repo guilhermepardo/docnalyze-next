@@ -1,8 +1,8 @@
 import type { UploadStatus as Status } from '@/lib/uploads'
 
 const STATUSES: Record<Status, { label: string, color: string }> = {
-    uploading: { label: 'Uploading', color: 'text-accent' },
-    processing: { label: 'Processing', color: 'text-accent' },
+    uploading: { label: 'Uploading', color: 'text-info' },
+    processing: { label: 'Processing', color: 'text-info' },
     processed: { label: 'Processed', color: 'text-success' },
     rejected: { label: 'Rejected', color: 'text-danger' },
     failed: { label: 'Failed', color: 'text-danger' },

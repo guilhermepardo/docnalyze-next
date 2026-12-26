@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { startTransition, useCallback, useOptimistic, useState } from 'react'
+import { useShareFile } from '@/components/share-file/share-file-provider'
 import ContextMenu from '@/components/ui/context-menu'
 import FileIcon from '@/components/ui/file-icon'
 import { viewFileHref } from '@/lib/file-links'
@@ -26,9 +27,15 @@ export default function RecentTable({ rows }: { rows: RecentRow[] }) {
     const router = useRouter()
     const [menu, setMenu] = useState<{ row: RecentRow, x: number, y: number } | null>(null)
     const closeMenu = useCallback(() => setMenu(null), [])
+    const { shareFile, sharingId } = useShareFile()
+    // Set until the file's page is on screen.
+    const [viewingId, setViewingId] = useOptimistic<string | null>(null)
 
     function view({ id, name }: RecentRow) {
-        router.push(viewFileHref(id, name))
+        startTransition(() => {
+            setViewingId(id)
+            router.push(viewFileHref(id, name))
+        })
     }
 
     return (
@@ -36,12 +43,14 @@ export default function RecentTable({ rows }: { rows: RecentRow[] }) {
             <TableFrame>
                 {rows.map((row) => {
                     const { id, name, owner, activityAt, activity } = row
+                    // The row its menu, or the option chosen in it, is about.
+                    const isActive = id === menu?.row.id || id === sharingId || id === viewingId
                     return (
                         <tr
                             key={id}
                             onDoubleClick={() => view(row)}
                             onContextMenu={(e) => { e.preventDefault(); setMenu({ row, x: e.clientX, y: e.clientY }) }}
-                            className={`${ROW_CLASS} hover:bg-background-soft`}
+                            className={`${ROW_CLASS} ${isActive ? 'bg-sidebar-hover' : 'hover:bg-background-soft'}`}
                         >
                             <td>
                                 <Link href={viewFileHref(id, name)} title={name} className={NAME_CLASS}>
@@ -64,7 +73,11 @@ export default function RecentTable({ rows }: { rows: RecentRow[] }) {
                     x={menu.x}
                     y={menu.y}
                     label={menu.row.name}
-                    items={[{ label: 'View File', onSelect: () => view(menu.row) }]}
+                    items={[
+                        { label: 'View File', onSelect: () => view(menu.row) },
+                        // Only a file's owner can share it.
+                        ...(menu.row.owner === null ? [{ label: 'Share File', onSelect: () => shareFile(menu.row) }] : []),
+                    ]}
                     onClose={closeMenu}
                 />
             )}

@@ -18,18 +18,19 @@
   --heading: #2c3e50;
   --foreground: #2c3e50;
 
-  --accent: #4f3cf0;
-  --accent-ring: rgba(79, 60, 240, 0.25);
+  /* Links and focused fields: the app's red. */
+  --accent: #c0392b;
+  --accent-ring: rgba(192, 57, 43, 0.25);
   --danger: #c0392b;
   --danger-ring: rgba(192, 57, 43, 0.2);
   --success: #1e7b34;
   --info: #2e86c1;
 
   --field: #ffffff;
-  --field-border: #b9b4c4;
-  --field-border-hover: #6f6a7d;
-  --field-placeholder: #8a8595;
-  --field-disabled: #f2f1f4;
+  --field-border: #b8b4b1;
+  --field-border-hover: #6e6a67;
+  --field-placeholder: #8a8582;
+  --field-disabled: #f2f2f2;
 
   --primary: #c0392b;
   --primary-hover: #a5301f;
@@ -61,8 +62,9 @@
   --heading: #f5f2ef;
   --foreground: #c9c4bf;
 
-  --accent: #8f82ff;
-  --accent-ring: rgba(143, 130, 255, 0.35);
+  /* Lighter than the primary red, to be readable on dark surfaces. */
+  --accent: #ff6b5e;
+  --accent-ring: rgba(255, 107, 94, 0.3);
   --success: #5cc97a;
   --danger: #ff6b5e;
   --danger-ring: rgba(255, 107, 94, 0.3);
@@ -78,16 +80,58 @@
 }
 
 /*
- * Syncfusion's dark surfaces, as "r, g, b" triplets of the colours above. Relies on its internal
- * variables: check them when upgrading @syncfusion packages.
+ * Syncfusion in the app's colours instead of its purple, as "r, g, b" triplets. Relies on its
+ * internal variables: check them when upgrading @syncfusion packages. The selector is html:root to
+ * win over Syncfusion's own :root, which loads later.
  */
+html:root {
+  --color-sf-primary: 192, 57, 43;
+  --color-sf-primary-container: 251, 228, 225;
+  --color-sf-on-primary-container: 165, 48, 31;
+  --color-sf-secondary: 107, 107, 107;
+  --color-sf-secondary-container: 251, 228, 225;
+  --color-sf-on-secondary-container: 165, 48, 31;
+  --color-sf-tertiary: 192, 57, 43;
+  --color-sf-tertiary-container: 251, 228, 225;
+  --color-sf-surface-variant: 242, 242, 242;
+  --color-sf-on-surface: 44, 62, 80;
+  --color-sf-on-surface-variant: 73, 73, 73;
+  --color-sf-on-background: 44, 62, 80;
+  --color-sf-outline: 122, 118, 115;
+  --color-sf-surface-tint-color: 192, 57, 43;
+  --color-sf-inverse-primary: 255, 107, 94;
+}
+
 :root.e-dark-mode {
+  --color-sf-primary: 255, 107, 94;
+  --color-sf-on-primary: 26, 24, 23;
+  --color-sf-primary-container: 90, 38, 32;
+  --color-sf-on-primary-container: 245, 242, 239;
+  --color-sf-secondary: 201, 196, 191;
+  --color-sf-on-secondary: 26, 24, 23;
+  --color-sf-secondary-container: 90, 38, 32;
+  --color-sf-on-secondary-container: 245, 242, 239;
+  --color-sf-tertiary: 255, 107, 94;
+  --color-sf-tertiary-container: 90, 38, 32;
+  --color-sf-outline: 154, 146, 139;
+  --color-sf-surface-tint-color: 255, 107, 94;
+  --color-sf-inverse-surface: 230, 227, 224;
+  --color-sf-inverse-primary: 192, 57, 43;
   --color-sf-surface: 35, 33, 32;
   --color-sf-surface-variant: 35, 33, 32;
   --color-sf-on-surface: 245, 242, 239;
   --color-sf-on-surface-variant: 201, 196, 191;
   --color-sf-on-background: 245, 242, 239;
   --color-sf-outline-variant: 58, 54, 52;
+}
+
+/* The PDF viewer tints its surfaces with the primary colour: neutral grays instead, as in the rest of the app. */
+#pdf-viewer :is(.e-pv-viewer-container, .e-pv-viewer-main-container, .e-pv-page-container, .e-pv-mobilescroll-container, .e-pv-mobilepagenoscroll-container) {
+  background: var(--background-mute);
+}
+
+#pdf-viewer :is(.e-toolbar, .e-toolbar-items, .e-toolbar-item.e-overlay, .e-toolbar-pop, .e-hor-nav, .e-pv-sidebar-toolbar, .e-pv-sidebar-title-container, .e-pv-sidebar-content, .e-pv-sidebar-resizer, .e-pv-bookmark-container) {
+  background: var(--background-soft);
 }
 
 @theme inline {

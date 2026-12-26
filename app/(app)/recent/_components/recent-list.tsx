@@ -1,7 +1,8 @@
 import { unstable_rethrow } from 'next/navigation'
 import { ApiError } from '@/lib/api'
 import { verifySession } from '@/lib/dal'
-import { getRecentFiles, type FileUser, type RecentFile } from '@/lib/files'
+import { getRecentFiles, type RecentFile } from '@/lib/files'
+import { fullName } from '@/lib/user-names'
 import type { RecentFilters } from '../filters'
 import RecentTable, { type RecentRow } from './recent-table'
 
@@ -52,8 +53,4 @@ function describeActivity({ last_activity: activity }: RecentFile, isOwn: boolea
     if (activity.type === 'unshared') return sharedWith ? `You removed ${sharedWith}'s access` : 'You removed access'
     if (!isOwn) return `Shared with you by ${fullName(activity.user)}`
     return sharedWith ? `You shared it with ${sharedWith}` : 'You shared it'
-}
-
-function fullName({ first_name, last_name }: FileUser): string {
-    return [first_name, last_name].filter(Boolean).join(' ')
 }

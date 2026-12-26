@@ -1,27 +1,13 @@
 'use server'
 
-import { api, ApiError } from '@/lib/api'
-import { verifySession } from '@/lib/dal'
+import { attempt, type Result } from '@/lib/action-result'
+import { api } from '@/lib/api'
 import { getSubfolders, type FolderOption } from '@/lib/folders'
-
-/** Errors are returned, not thrown: Next.js hides the message of a thrown one in production. */
-export type Result<T> = { ok: true; data: T } | { ok: false; message: string }
 
 export type UploadSignature = {
     upload_url: string
     /** Posted to Cloudinary with the file, unchanged: they are all signed. */
     fields: Record<string, string | number>
-}
-
-async function attempt<T>(run: () => Promise<T>, messages: Record<number, string> = {}): Promise<Result<T>> {
-    await verifySession()
-    try {
-        return { ok: true, data: await run() }
-    } catch (e) {
-        if (!(e instanceof ApiError)) throw e
-        const validationError = Object.values(e.body.errors ?? {})[0]?.[0]
-        return { ok: false, message: messages[e.status] ?? validationError ?? e.message }
-    }
 }
 
 export async function listSubfolders(path?: string): Promise<Result<FolderOption[]>> {

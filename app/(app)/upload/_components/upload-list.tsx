@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
+import Button from '@/components/ui/button'
 import ContextMenu from '@/components/ui/context-menu'
 import { viewFileHref } from '@/lib/file-links'
 import { forgetUpload, useUploads } from '@/lib/uploads'
-import Button from './button'
 import DeleteFileDialog from './delete-file-dialog'
 import UploadStatus from './upload-status'
 

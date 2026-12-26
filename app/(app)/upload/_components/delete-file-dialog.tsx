@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Button from '@/components/ui/button'
 import { deleteFile } from '../actions'
-import Button from './button'
 
 type DeleteFileDialogProps = {
     fileId: string

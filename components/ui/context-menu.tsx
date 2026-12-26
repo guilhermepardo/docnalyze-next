@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef } from 'react'
 
 type ContextMenuProps = {
     /** Where it was asked for, in the window (`clientX` and `clientY` of the event). */
@@ -40,12 +40,26 @@ export default function ContextMenu({ x, y, label, items, onClose }: ContextMenu
             if (e.key !== 'Escape' && e.key !== 'Tab') return
             e.preventDefault()
             onClose()
-        }, { signal })
+        }, { signal, capture: true }) // Ahead of what is under the menu, which can then ignore the key.
         document.addEventListener('scroll', onClose, { signal, capture: true })
         window.addEventListener('resize', onClose, { signal })
         window.addEventListener('blur', onClose, { signal })
         return () => listeners.abort()
     }, [onClose])
+
+    function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
+        const buttons = [...e.currentTarget.querySelectorAll('button')]
+        const current = buttons.findIndex((button) => button === document.activeElement)
+        const next = {
+            ArrowDown: (current + 1) % buttons.length,
+            ArrowUp: (current <= 0 ? buttons.length : current) - 1,
+            Home: 0,
+            End: buttons.length - 1,
+        }[e.key]
+        if (next === undefined) return
+        e.preventDefault() // Scrolling the page would close the menu.
+        buttons[next].focus({ preventScroll: true })
+    }
 
     return (
         <div
@@ -55,6 +69,7 @@ export default function ContextMenu({ x, y, label, items, onClose }: ContextMenu
             popover="manual"
             role="menu"
             aria-label={label}
+            onKeyDown={moveFocus}
             onContextMenu={(e) => e.preventDefault()}
             className="fixed inset-auto m-0 min-w-40 rounded-md border border-border bg-background py-1 text-foreground shadow-lg"
         >

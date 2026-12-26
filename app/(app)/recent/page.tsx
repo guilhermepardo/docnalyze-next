@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import ShareFileProvider from '@/components/share-file/share-file-provider'
 import RecentFilesFilters from './_components/recent-filters'
 import RecentList from './_components/recent-list'
 import { FiltersSkeleton, TableSkeleton } from './_components/recent-skeleton'
@@ -11,9 +12,11 @@ export default function Recent({ searchParams }: PageProps<'/recent'>) {
         <main className="flex h-full min-h-96 flex-col py-8">
             <h1 className="mb-4 text-[2em] text-heading">Recent Files</h1>
 
-            <Suspense fallback={<><FiltersSkeleton /><TableSkeleton /></>}>
-                <FilteredFiles searchParams={searchParams} />
-            </Suspense>
+            <ShareFileProvider>
+                <Suspense fallback={<><FiltersSkeleton /><TableSkeleton /></>}>
+                    <FilteredFiles searchParams={searchParams} />
+                </Suspense>
+            </ShareFileProvider>
 
             <RefreshRecent />
         </main>

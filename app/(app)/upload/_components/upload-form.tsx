@@ -2,10 +2,11 @@
 
 import { useRouter } from 'next/navigation'
 import { type ChangeEvent, useRef, useState, useTransition } from 'react'
+import Button from '@/components/ui/button'
+import type { Result } from '@/lib/action-result'
 import type { FolderOption } from '@/lib/folders'
-import { listSubfolders, type Result } from '../actions'
+import { listSubfolders } from '../actions'
 import { ACCEPTED_FILES, uploadFiles } from '../upload-files'
-import Button from './button'
 import FolderSelect from './folder-select'
 
 /** A folder picked in one of the dropdowns; `subfolders` is null until they are loaded. */

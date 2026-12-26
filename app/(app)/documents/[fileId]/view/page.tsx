@@ -1,15 +1,20 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
+import ShareFileButton from '@/components/share-file/share-file-button'
+import ShareFileProvider from '@/components/share-file/share-file-provider'
 import Skeleton from '@/components/ui/skeleton'
 import { verifySession } from '@/lib/dal'
+import { isOwnFile } from '@/lib/shares'
 import PdfViewer from './_components/pdf-viewer'
 
 export default function ViewFile({ params, searchParams }: PageProps<'/documents/[fileId]/view'>) {
     return (
         <main className="flex h-full min-h-96 flex-col py-4">
-            <Suspense fallback={<><Skeleton className="mb-4 h-8 w-72 max-w-full" /><Skeleton className="min-h-0 flex-1" /></>}>
-                <OpenedFile params={params} searchParams={searchParams} />
-            </Suspense>
+            <ShareFileProvider>
+                <Suspense fallback={<><Skeleton className="mb-4 h-8 w-72 max-w-full" /><Skeleton className="min-h-0 flex-1" /></>}>
+                    <OpenedFile params={params} searchParams={searchParams} />
+                </Suspense>
+            </ShareFileProvider>
         </main>
     )
 }
@@ -26,9 +31,20 @@ async function OpenedFile({ params, searchParams }: PageProps<'/documents/[fileI
             <div className="mb-4 flex min-w-0 items-center gap-4">
                 <Link href="/recent" className="shrink-0 text-accent hover:underline">&larr; Recent Files</Link>
                 <h1 title={fileName} className="truncate text-xl text-heading">{fileName}</h1>
+                {/* Its height is kept from the start, so the viewer does not move when the button shows. */}
+                <div className="ml-auto flex h-8 shrink-0 items-center">
+                    <Suspense>
+                        <OwnerActions fileId={fileId} fileName={fileName} />
+                    </Suspense>
+                </div>
             </div>
             {/* The key starts over, without the last file's error, when another file is opened. */}
             <PdfViewer key={fileId} fileId={fileId} fileName={fileName} />
         </>
     )
+}
+
+/** Only a file's owner can share it. */
+async function OwnerActions({ fileId, fileName }: { fileId: string, fileName: string }) {
+    return await isOwnFile(fileId) && <ShareFileButton file={{ id: fileId, name: fileName }} />
 }
