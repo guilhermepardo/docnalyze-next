@@ -16,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex flex-col">
+      <body className="flex h-dvh flex-col overflow-hidden">
         <Navbar />
 
         {children}
