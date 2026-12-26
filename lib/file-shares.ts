@@ -3,14 +3,19 @@
  * components/user-channel.tsx reports the API's broadcasts here. Browser only.
  */
 
-const listeners = new Set<() => void>()
+/** Broadcast by the API on `private-users.{id}` as `file.share`. */
+type FileShareChange = { file_id: string }
+
+type Listener = (change: FileShareChange) => void
+
+const listeners = new Set<Listener>()
 
 /** Returns a function that stops listening. */
-export function onFileShareChanged(listener: () => void) {
+export function onFileShareChanged(listener: Listener) {
     listeners.add(listener)
     return () => void listeners.delete(listener)
 }
 
-export function notifyFileShareChanged() {
-    listeners.forEach((listener) => listener())
+export function notifyFileShareChanged(change: FileShareChange) {
+    listeners.forEach((listener) => listener(change))
 }

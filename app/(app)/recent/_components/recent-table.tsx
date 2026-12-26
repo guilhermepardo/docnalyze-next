@@ -6,8 +6,8 @@ import { startTransition, useCallback, useOptimistic, useState } from 'react'
 import { useShareFile } from '@/components/share-file/share-file-provider'
 import ContextMenu from '@/components/ui/context-menu'
 import FileIcon from '@/components/ui/file-icon'
+import LocalDateTime from '@/components/ui/local-date-time'
 import { viewFileHref } from '@/lib/file-links'
-import LocalDateTime from './local-date-time'
 import TableFrame, { ROW_CLASS } from './table-frame'
 
 export type RecentRow = {

@@ -19,7 +19,7 @@ export class ApiError extends Error {
 async function request<T>(
     method: string,
     path: string,
-    { query, body }: { query?: Query; body?: unknown } = {},
+    { query, body, headers }: { query?: Query; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<T> {
     const url = new URL(`${process.env.DOCNALYZE_API_URL}${path}`)
     for (const [key, value] of Object.entries(query ?? {})) {
@@ -31,6 +31,7 @@ async function request<T>(
     const res = await fetch(url, {
         method,
         headers: {
+            ...headers,
             Accept: 'application/json',
             ...(body !== undefined && { 'Content-Type': 'application/json' }),
             ...(token && { Authorization: `Bearer ${token}` }),
@@ -51,8 +52,8 @@ async function request<T>(
 
 export const api = {
     get:    <T>(path: string, query?: Query) => request<T>('GET', path, { query }),
-    delete: <T>(path: string, query?: Query) => request<T>('DELETE', path, { query }),
-    post:   <T>(path: string, body?: unknown, query?: Query) => request<T>('POST', path, { body, query }),
+    delete: <T>(path: string, query?: Query, headers?: Record<string, string>) => request<T>('DELETE', path, { query, headers }),
+    post:   <T>(path: string, body?: unknown, query?: Query, headers?: Record<string, string>) => request<T>('POST', path, { body, query, headers }),
     put:    <T>(path: string, body?: unknown, query?: Query) => request<T>('PUT', path, { body, query }),
-    patch:  <T>(path: string, body?: unknown, query?: Query) => request<T>('PATCH', path, { body, query }),
+    patch:  <T>(path: string, body?: unknown, query?: Query, headers?: Record<string, string>) => request<T>('PATCH', path, { body, query, headers }),
 }

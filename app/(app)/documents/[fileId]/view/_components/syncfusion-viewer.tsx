@@ -3,6 +3,7 @@
 import '@syncfusion/ej2-material3-theme/styles/pdfviewer/index.css'
 import { registerLicense } from '@syncfusion/ej2-base'
 import {
+    AllowedInteraction,
     Annotation,
     BookmarkView,
     ContextMenuItem,
@@ -19,6 +20,7 @@ import {
 } from '@syncfusion/ej2-pdfviewer'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import type { CommentsStore } from './comments/comments-store'
 
 registerLicense(process.env.NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY ?? '')
 
@@ -32,11 +34,21 @@ PdfViewer.Inject(
     Print,
     TextSelection,
     TextSearch,
-    Annotation, // Draws the annotations a PDF already has; the tools to add more are left out.
+    Annotation,
     FormFields,
 )
 
-export default function SyncfusionViewer({ fileId, fileName }: { fileId: string, fileName: string }) {
+/** Refitting the viewer draws its pages again, so it waits for a pause in the resizing. */
+const REFIT_DELAY_MS = 150
+
+type SyncfusionViewerProps = {
+    fileId: string
+    fileName: string
+    /** Draws the comments' annotations in the document, and learns of those the user makes there. */
+    comments: CommentsStore
+}
+
+export default function SyncfusionViewer({ fileId, fileName, comments }: SyncfusionViewerProps) {
     const router = useRouter()
     const container = useRef<HTMLDivElement>(null)
     const [error, setError] = useState('')
@@ -56,7 +68,10 @@ export default function SyncfusionViewer({ fileId, fileName }: { fileId: string,
             showNotificationDialog: false, // Failed requests are reported above the viewer instead.
             height: '100%',
             downloadFileName: fileName,
-            // Left out: opening another file, and everything that edits this one, as nothing is saved yet.
+            // Left out: opening another file (its annotations would be saved to this one), reordering pages
+            // (annotations are placed by page number), undo (it would not reach the saved annotations) and
+            // the viewer's own comments, which the panel beside it replaces. Also deleting annotations: only
+            // the panel does, with their comment.
             toolbarSettings: {
                 showTooltip: true,
                 toolbarItems: [
@@ -67,9 +82,23 @@ export default function SyncfusionViewer({ fileId, fileName }: { fileId: string,
                     'SearchOption',
                     'PrintOption',
                     'DownloadOption',
+                    'AnnotationEditTool',
+                ],
+                // Only the kinds of annotation users can make: comments-store.ts takes any other off the page.
+                annotationToolbarItems: [
+                    'HighlightTool',
+                    'UnderlineTool',
+                    'StrikethroughTool',
                 ],
             },
-            contextMenuSettings: { contextMenuItems: [ContextMenuItem.Copy] },
+            contextMenuSettings: {
+                contextMenuItems: [
+                    ContextMenuItem.Copy,
+                    ContextMenuItem.Highlight,
+                    ContextMenuItem.Underline,
+                    ContextMenuItem.Strikethrough,
+                ],
+            },
             enableCommentPanel: false,
             enablePageOrganizer: false,
             documentLoad: () => setError(''),
@@ -80,21 +109,46 @@ export default function SyncfusionViewer({ fileId, fileName }: { fileId: string,
                 else setError(describeFailure(fileName, errorStatusCode, errorMessage))
             },
         })
+        // Annotations stay as they were made: the ones made here, the saved ones and the PDF's own. Without
+        // "Delete", the app itself could not take them off the page.
+        for (const settings of [
+            viewer.annotationSettings, viewer.highlightSettings, viewer.underlineSettings,
+            viewer.strikethroughSettings, viewer.freeTextSettings,
+        ]) {
+            settings.isLock = true
+            settings.allowedInteractions = [AllowedInteraction.Select, AllowedInteraction.Delete]
+        }
+        const detachComments = comments.attach(viewer)
         viewer.appendTo(element)
         // The file's ID, never a URL: the API checks the user may open it and gives the PDF server a signed link.
         viewer.load(fileId, '')
 
+        // By itself, the viewer only follows the window's size, not the comments' width.
+        let refitTimer: ReturnType<typeof setTimeout> | undefined
+        let width = element.clientWidth
+        const resizes = new ResizeObserver(() => {
+            if (element.clientWidth === width) return
+            width = element.clientWidth
+            clearTimeout(refitTimer)
+            refitTimer = setTimeout(() => width && viewer.updateViewerContainer(), REFIT_DELAY_MS)
+        })
+        resizes.observe(element)
+
         return () => {
+            resizes.disconnect()
+            clearTimeout(refitTimer)
+            detachComments()
             viewer.destroy()
             element.remove()
         }
-    }, [fileId, fileName, router])
+    }, [fileId, fileName, router, comments])
 
     return (
-        <>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {error && <p role="alert" className="mb-4 text-danger wrap-anywhere">{error}</p>}
+            {/* Its pages are wider than it until it is refitted after a resize. */}
             <div ref={container} className="min-h-0 min-w-0 flex-1 overflow-hidden" />
-        </>
+        </div>
     )
 }
 

@@ -3,9 +3,10 @@ import { Suspense } from 'react'
 import ShareFileButton from '@/components/share-file/share-file-button'
 import ShareFileProvider from '@/components/share-file/share-file-provider'
 import Skeleton from '@/components/ui/skeleton'
+import { getComments } from '@/lib/comments'
 import { verifySession } from '@/lib/dal'
 import { isOwnFile } from '@/lib/shares'
-import PdfViewer from './_components/pdf-viewer'
+import FileView from './_components/file-view'
 
 export default function ViewFile({ params, searchParams }: PageProps<'/documents/[fileId]/view'>) {
     return (
@@ -26,6 +27,9 @@ async function OpenedFile({ params, searchParams }: PageProps<'/documents/[fileI
     // Passed by the page that links here: the API has no endpoint to look a file up by its ID.
     const fileName = typeof name === 'string' && name ? name : 'Document'
 
+    // Not awaited: they stream in while the viewer loads. Without them, the comments panel asks for them itself.
+    const comments = getComments(fileId).catch(() => null)
+
     return (
         <>
             <div className="mb-4 flex min-w-0 items-center gap-4">
@@ -38,8 +42,8 @@ async function OpenedFile({ params, searchParams }: PageProps<'/documents/[fileI
                     </Suspense>
                 </div>
             </div>
-            {/* The key starts over, without the last file's error, when another file is opened. */}
-            <PdfViewer key={fileId} fileId={fileId} fileName={fileName} />
+            {/* The key starts over, without the last file's error and comments, when another file is opened. */}
+            <FileView key={fileId} fileId={fileId} fileName={fileName} initialComments={comments} />
         </>
     )
 }
