@@ -3,11 +3,11 @@ import { ApiError } from '@/lib/api'
 import { verifySession } from '@/lib/dal'
 import { getRecentFiles, type RecentFile } from '@/lib/files'
 import { fullName } from '@/lib/user-names'
-import type { RecentFilters } from '../filters'
+import { filtersHref, type RecentFilters } from '../filters'
 import RecentTable, { type RecentRow } from './recent-table'
 
 export default async function RecentList({ filters }: { filters: RecentFilters }) {
-    await verifySession()
+    const { userId } = await verifySession()
 
     const { myFiles, sharedWithMe } = filters
     // The API has no "neither" filter.
@@ -32,22 +32,26 @@ export default async function RecentList({ filters }: { filters: RecentFilters }
             : <p>No recent files yet. Files you open or share, and files shared with you, show up here.</p>
     }
 
-    return <RecentTable rows={files.map(toRow)} />
+    return <RecentTable rows={files.map((file) => toRow(file, userId))} from={filtersHref(filters)} />
 }
 
-function toRow(file: RecentFile): RecentRow {
+function toRow(file: RecentFile, userId: string): RecentRow {
     const isOwn = 'folder_id' in file
     return {
         id: file.id,
         name: file.original_filename,
         owner: isOwn ? null : fullName(file.owner),
         activityAt: file.last_activity?.at ?? file.last_accessed_at,
-        activity: describeActivity(file, isOwn),
+        activity: describeActivity(file, isOwn, userId),
     }
 }
 
-function describeActivity({ last_activity: activity }: RecentFile, isOwn: boolean): string {
-    if (!activity || activity.type === 'opened') return 'Opened'
+function describeActivity({ last_activity: activity }: RecentFile, isOwn: boolean, userId: string): string {
+    if (!activity) return 'Opened'
+
+    const actor = activity.user.id === userId ? 'You' : fullName(activity.user)
+    if (activity.type === 'opened') return `${actor} opened it`
+    if (activity.type === 'commented') return `${actor} commented`
 
     const sharedWith = activity.shared_with && fullName(activity.shared_with)
     if (activity.type === 'unshared') return sharedWith ? `You removed ${sharedWith}'s access` : 'You removed access'

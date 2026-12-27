@@ -7,8 +7,9 @@ import { useShareFile } from '@/components/share-file/share-file-provider'
 import ContextMenu from '@/components/ui/context-menu'
 import FileIcon from '@/components/ui/file-icon'
 import LocalDateTime from '@/components/ui/local-date-time'
-import { viewFileHref } from '@/lib/file-links'
-import TableFrame, { ROW_CLASS } from './table-frame'
+import TableFrame, { ROW_CLASS } from '@/components/ui/table-frame'
+import { type FileOrigin, viewFileHref } from '@/lib/file-links'
+import { RECENT_COLUMNS } from './recent-columns'
 
 export type RecentRow = {
     id: string
@@ -23,7 +24,8 @@ export type RecentRow = {
 
 const NAME_CLASS = 'inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left align-middle hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
-export default function RecentTable({ rows }: { rows: RecentRow[] }) {
+/** `from` is this page with its current filters, for the files' back links. */
+export default function RecentTable({ rows, from }: { rows: RecentRow[], from: FileOrigin }) {
     const router = useRouter()
     const [menu, setMenu] = useState<{ row: RecentRow, x: number, y: number } | null>(null)
     const closeMenu = useCallback(() => setMenu(null), [])
@@ -34,13 +36,13 @@ export default function RecentTable({ rows }: { rows: RecentRow[] }) {
     function view({ id, name }: RecentRow) {
         startTransition(() => {
             setViewingId(id)
-            router.push(viewFileHref(id, name))
+            router.push(viewFileHref(id, name, from))
         })
     }
 
     return (
         <>
-            <TableFrame>
+            <TableFrame columns={RECENT_COLUMNS}>
                 {rows.map((row) => {
                     const { id, name, owner, activityAt, activity } = row
                     // The row its menu, or the option chosen in it, is about.
@@ -53,7 +55,7 @@ export default function RecentTable({ rows }: { rows: RecentRow[] }) {
                             className={`${ROW_CLASS} ${isActive ? 'bg-sidebar-hover' : 'hover:bg-background-soft'}`}
                         >
                             <td>
-                                <Link href={viewFileHref(id, name)} title={name} className={NAME_CLASS}>
+                                <Link href={viewFileHref(id, name, from)} title={name} className={NAME_CLASS}>
                                     <FileIcon />
                                     <span className="truncate">{name}</span>
                                 </Link>

@@ -1,5 +1,6 @@
 import Skeleton from '@/components/ui/skeleton'
-import TableFrame, { ROW_CLASS } from './table-frame'
+import TableFrame, { ROW_CLASS } from '@/components/ui/table-frame'
+import { RECENT_COLUMNS } from './recent-columns'
 
 const NAME_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-3/4', 'w-1/3', 'w-3/5']
 
@@ -18,7 +19,7 @@ export function TableSkeleton() {
         <>
             <p role="status" className="sr-only">Loading recent files…</p>
             <div aria-hidden="true" className="flex min-h-0 flex-col">
-                <TableFrame>
+                <TableFrame columns={RECENT_COLUMNS}>
                     {NAME_WIDTHS.map((width, i) => (
                         <tr key={i} className={ROW_CLASS}>
                             <td>

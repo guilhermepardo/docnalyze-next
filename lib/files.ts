@@ -10,12 +10,15 @@ export type FileUser = {
 
 /** The latest thing that happened to a recent file, as far as the signed-in user is concerned. */
 export type FileActivity = {
-    type: 'opened' | 'shared' | 'unshared'
+    type: 'opened' | 'commented' | 'shared' | 'unshared'
     /** ISO 8601. */
     at: string
-    /** Who acted: the signed-in user or, for a file shared with them, its owner. */
-    user: FileUser
-    /** Who gained or lost access; null when the file was opened. */
+    /**
+     * Who acted: the signed-in user, the file's owner, or anyone else with access who commented. Only the owner
+     * is told who else opened the file, and the emails of those it is shared with.
+     */
+    user: Omit<FileUser, 'email'> & { email?: string }
+    /** Who gained or lost access; null when the file was opened or commented on. */
     shared_with: FileUser | null
 }
 
@@ -31,10 +34,16 @@ export type RecentFile = {
 }
 
 /**
- * Files the user recently opened, shared or was given access to, latest first (20 at most).
+ * Files the user recently opened, shared or was given access to, that anyone commented on, or that are the
+ * user's own and someone else opened; latest first (20 at most).
  * Without `ownership`, both the user's own files and those shared with them.
  */
 export async function getRecentFiles(ownership?: 'own' | 'shared'): Promise<RecentFile[]> {
     const { files } = await api.get<{ files: RecentFile[] }>('/files/recent', { ownership })
     return files
+}
+
+/** Moves one of the user's files into an existing folder; into their root folder when `folder` is null. */
+export async function moveFile(fileId: string, folder: string | null): Promise<void> {
+    await api.patch(`/files/${encodeURIComponent(fileId)}`, { folder })
 }

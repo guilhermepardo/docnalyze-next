@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
 import Button from '@/components/ui/button'
 import ContextMenu from '@/components/ui/context-menu'
+import UploadStatus from '@/components/ui/upload-status'
 import { viewFileHref } from '@/lib/file-links'
 import { forgetUpload, useUploads } from '@/lib/uploads'
 import DeleteFileDialog from './delete-file-dialog'
-import UploadStatus from './upload-status'
 
 /** The files uploaded since sign-in, newest first. */
 export default function UploadList() {
@@ -67,7 +67,7 @@ export default function UploadList() {
                     x={menu.x}
                     y={menu.y}
                     label={menu.name}
-                    items={[{ label: 'View File', onSelect: () => router.push(viewFileHref(menu.fileId, menu.name)) }]}
+                    items={[{ label: 'View File', onSelect: () => router.push(viewFileHref(menu.fileId, menu.name, '/upload')) }]}
                     onClose={closeMenu}
                 />
             )}
