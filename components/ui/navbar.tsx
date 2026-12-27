@@ -1,4 +1,5 @@
-import NavbarLink from "./navbar-link";
+import { Suspense } from "react";
+import AccountNav, { AccountNavFallback } from "./account-nav";
 import ThemeToggle from "./theme-toggle";
 
 export default function Navbar() {
@@ -8,10 +9,9 @@ export default function Navbar() {
             <strong className="text-xl font-semibold">Docnalyze</strong>
 
             <div className="flex flex-wrap items-center gap-2">
-                <nav aria-label="Account" className="flex flex-wrap items-center gap-2">
-                    <NavbarLink href="/sign-in" label="Sign in" />
-                    <NavbarLink href="/sign-up" label="Sign up" />
-                </nav>
+                <Suspense fallback={<AccountNavFallback />}>
+                    <AccountNav />
+                </Suspense>
 
                 <ThemeToggle />
             </div>
