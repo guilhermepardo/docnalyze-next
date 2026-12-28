@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 import Button from '@/components/ui/button'
 import ContextMenu from '@/components/ui/context-menu'
 import UploadStatus from '@/components/ui/upload-status'
@@ -17,6 +17,13 @@ export default function UploadList() {
     const [notice, setNotice] = useState('')
     const [menu, setMenu] = useState<{ fileId: string, name: string, x: number, y: number } | null>(null)
     const closeMenu = useCallback(() => setMenu(null), [])
+
+    // Next.js hides visited pages rather than unmounting them: an open dialog would keep the next page
+    // from being clicked, and show again on going back.
+    useLayoutEffect(() => () => {
+        setDeletingId(null)
+        setMenu(null)
+    }, [])
 
     const deleting = uploads.find((upload) => upload.id === deletingId)
 

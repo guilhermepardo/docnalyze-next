@@ -1,6 +1,6 @@
 'use server'
 
-import { redirect } from 'next/navigation'
+import { redirect, unstable_rethrow } from 'next/navigation'
 import { api, ApiError } from '@/lib/api'
 import type { User } from '@/lib/dal'
 import { createSession, deleteSession, type TokenResponse } from '@/lib/session'
@@ -16,7 +16,13 @@ export type AuthState =
 
 function toState(e: unknown, email?: string): AuthState {
     if (e instanceof ApiError) {
-        return { message: e.body.message, errors: e.body.errors, email }
+        return { message: e.message, errors: e.body.errors, email }
+    }
+    unstable_rethrow(e)
+    // What fetch throws when the API cannot be reached. Anything else is a fault in this app.
+    if (e instanceof TypeError) {
+        console.error('Could not reach the API.', e)
+        return { message: 'The server could not be reached.', email }
     }
     throw e
 }
