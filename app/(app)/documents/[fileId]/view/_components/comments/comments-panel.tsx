@@ -13,7 +13,7 @@ import Quote from './quote'
  * saved, then the saved comments. One made while writing a reply is shown with that reply instead.
  */
 export default function CommentsPanel({ store, className, style }: { store: CommentsStore, className: string, style: CSSProperties }) {
-    const { comments, drafts, loading, error, selectedId, deletingId, replyLists } = useSyncExternalStore(
+    const { comments, drafts, loading, error, selectedId, deletingId, replyLists, shows } = useSyncExternalStore(
         store.subscribe, store.getSnapshot, store.getSnapshot,
     )
     const commentDrafts = drafts.filter(({ parentId }) => !parentId)
@@ -26,13 +26,13 @@ export default function CommentsPanel({ store, className, style }: { store: Comm
         setForm(message ? { saving: false, error: `Could not save the comment: ${message}` } : null)
     }
 
-    // Brings what was just added, or clicked in the document, into view: for a reply, once it is listed.
+    // Brings what was just added, clicked in the document, or linked to, into view: for a reply, once it is listed.
     const panel = useRef<HTMLElement>(null)
     const isListedReply = Object.values(replyLists).some(({ shown, items }) => shown && items.some(({ id }) => id === selectedId))
     useEffect(() => {
         if (!selectedId) return
         panel.current?.querySelector(`[data-comment-id="${CSS.escape(selectedId)}"]`)?.scrollIntoView({ block: 'nearest' })
-    }, [selectedId, isListedReply])
+    }, [selectedId, isListedReply, shows])
 
     return (
         <aside

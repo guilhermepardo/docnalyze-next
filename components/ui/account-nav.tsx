@@ -1,18 +1,23 @@
+import { unstable_rethrow } from 'next/navigation'
 import { signOut } from '@/app/(auth)/actions'
-import { getOptionalUser } from '@/lib/dal'
+import NotificationBell from '@/components/notifications/notification-bell'
+import { getOptionalUser, getOptionalUserId } from '@/lib/dal'
 import NavbarLink from './navbar-link'
 
 const NAV_CLASS = 'flex flex-wrap items-center gap-2'
 
 /** Reads the session, so it must render inside <Suspense> (cacheComponents treats cookies as runtime data). */
 export default async function AccountNav() {
-    const user = await getOptionalUser()
+    const userId = await getOptionalUserId()
+    const firstName = userId && await readFirstName()
 
     return (
         <nav aria-label="Account" className={NAV_CLASS}>
-            {user ? (
+            {userId ? (
                 <>
-                    <span className="px-2 py-1">{user.first_name}</span>
+                    {/* The key starts over for another user. */}
+                    <NotificationBell key={userId} />
+                    {firstName && <span className="px-2 py-1">{firstName}</span>}
                     <form action={signOut}>
                         <button
                             type="submit"
@@ -32,7 +37,18 @@ export default async function AccountNav() {
     )
 }
 
+/** Null when the API cannot tell: this is on every page, which must not all fail with it. */
+async function readFirstName(): Promise<string | null> {
+    try {
+        return (await getOptionalUser())?.first_name ?? null
+    } catch (e) {
+        unstable_rethrow(e) // Next.js's own errors, such as the redirect of an expired session.
+        console.error('Could not load the signed-in user.', e)
+        return null
+    }
+}
+
 /** Holds the row's height while the session is read, without flashing the signed-out links. */
 export function AccountNavFallback() {
-    return <nav aria-label="Account" aria-busy="true" className={`${NAV_CLASS} min-h-8`} />
+    return <nav aria-label="Account" aria-busy="true" className={`${NAV_CLASS} min-h-9`} />
 }

@@ -7,15 +7,35 @@ const ORIGINS = {
 
 type OriginPath = keyof typeof ORIGINS
 
+/** `parent_id` is the comment it replies to; null for a main comment. */
+type LinkedComment = { id: string, parent_id: string | null }
+
 /** One of those pages, with its query string if it has one, so that going back keeps its filters. */
 export type FileOrigin = OriginPath | `${OriginPath}?${string}`
 
 /**
  * The page that shows a file. It takes the name from here: the API cannot look a file up by its ID.
- * `from` is the page that links to it, which its back link returns to.
+ * `from` is the page that links to it, which its back link returns to. With a `comment` or reply, the page
+ * scrolls to it.
  */
-export function viewFileHref(id: string, name: string, from: FileOrigin): string {
-    return `/documents/${id}/view?name=${encodeURIComponent(name)}&from=${encodeURIComponent(from)}`
+export function viewFileHref(id: string, name: string, from: FileOrigin, comment?: LinkedComment): string {
+    const href = `/documents/${id}/view?name=${encodeURIComponent(name)}&from=${encodeURIComponent(from)}`
+    if (!comment) return href
+    return `${href}&comment=${encodeURIComponent(comment.id)}${comment.parent_id ? `&parent=${encodeURIComponent(comment.parent_id)}` : ''}`
+}
+
+/** The comment a file's URL leads to, if any. */
+export function linkedComment(params: URLSearchParams): LinkedComment | null {
+    const id = params.get('comment')
+    return id ? { id, parent_id: params.get('parent') } : null
+}
+
+/** The same URL once that comment was shown, so that following the link again shows it again. */
+export function withoutLinkedComment(url: string): string {
+    const next = new URL(url)
+    next.searchParams.delete('comment')
+    next.searchParams.delete('parent')
+    return next.pathname + next.search
 }
 
 /**

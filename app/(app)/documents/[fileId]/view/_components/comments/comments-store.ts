@@ -38,6 +38,8 @@ export type CommentsState = {
     deletingId: string | null
     /** By comment ID; a comment's replies are missing until first shown. */
     replyLists: Record<string, ReplyList>
+    /** How many times a link led to a comment: the panel scrolls to it again even if it is still selected. */
+    shows: number
 }
 
 /** An annotation in the document, and the comment or reply it is of. */
@@ -77,7 +79,7 @@ const toReplyAnnotation = ({ id, annotation, can_edit, can_delete }: FileComment
  */
 export class CommentsStore {
     private state: CommentsState = {
-        comments: [], drafts: [], loading: true, error: '', selectedId: null, deletingId: null, replyLists: {},
+        comments: [], drafts: [], loading: true, error: '', selectedId: null, deletingId: null, replyLists: {}, shows: 0,
     }
     /** What components see: without the comments of drafts whose request is not answered yet. */
     private snapshot = this.state
@@ -101,6 +103,12 @@ export class CommentsStore {
     private isStale = false
     /** Which load of each comment's replies is the last: an earlier one answered late may miss newer replies. */
     private readonly lastReplyLoad = new Map<string, number>()
+    /** The last load of each comment's replies, done or under way. */
+    private readonly replyLoads = new Map<string, Promise<void>>()
+    /** The annotation of the comment a link led to, until the viewer has it. */
+    private linkedMark: string | null = null
+    /** Goes up when a link is followed or the user picks something else: only the last of them counts. */
+    private lastPick = 0
 
     /** @param initial The main comments sent with the page, shown until the first load is answered. */
     constructor(private readonly fileId: string, private readonly initial: Promise<FileComment[] | null>) {}
@@ -276,6 +284,12 @@ export class CommentsStore {
             viewer.select([selected.id], viewer.annotationSelectorSettings)
             this.isRestoringSelection = false
         }
+
+        if (this.linkedMark && this.shown.has(this.linkedMark)) {
+            const viewerId = this.linkedMark
+            this.linkedMark = null
+            viewer.annotation.selectAnnotation(viewerId)
+        }
     }
 
     /* ---------- API ---------- */
@@ -343,6 +357,7 @@ export class CommentsStore {
 
     /** Puts a comment just saved in the list. */
     private add(comment: FileComment) {
+        this.dropLink()
         this.markChanged()
         this.set({
             comments: [...this.state.comments.filter((c) => c.id !== comment.id), comment],
@@ -450,7 +465,22 @@ export class CommentsStore {
     }
 
     /** Loads the replies to a comment, and shows them unless they are hidden meanwhile. */
-    async loadReplies(commentId: string) {
+    loadReplies(commentId: string): Promise<void> {
+        const load = this.fetchReplies(commentId)
+        this.replyLoads.set(commentId, load)
+        return load
+    }
+
+    /** Waits for the last load of a comment's replies, including any started meanwhile. */
+    private async repliesLoaded(commentId: string) {
+        let load: Promise<void> | undefined
+        do {
+            load = this.replyLoads.get(commentId)
+            await load
+        } while (load !== this.replyLoads.get(commentId))
+    }
+
+    private async fetchReplies(commentId: string) {
         const load = (this.lastReplyLoad.get(commentId) ?? 0) + 1
         this.lastReplyLoad.set(commentId, load)
         this.patchReplies(commentId, { loading: true, error: '' })
@@ -515,6 +545,7 @@ export class CommentsStore {
         const others = this.state.replyLists[commentId]?.items.filter((reply) => reply.id !== saved.id) ?? []
         this.patchReplies(commentId, { items: [saved, ...others], shown: true })
         this.putReplyAnnotation(saved)
+        this.dropLink()
         this.set({ selectedId: saved.id })
         if (annotation) this.settleDraft(annotation)
         // Loaded too, to show the other replies (and any new ones) around it.
@@ -524,6 +555,7 @@ export class CommentsStore {
 
     /** Selects, in the panel, the comment or reply a mark is of, and shows the comment's replies, if any. */
     private reveal({ commentId, parentId }: Mark) {
+        this.dropLink()
         this.set({ selectedId: commentId })
         const comment = this.state.comments.find((c) => c.id === (parentId ?? commentId))
         if (!comment || comment.reply_count === 0) return
@@ -531,8 +563,39 @@ export class CommentsStore {
         if (!replies?.shown && !replies?.loading) this.loadReplies(comment.id)
     }
 
+    /**
+     * Selects the comment or reply a link leads to, once it is loaded, in the panel and, if it has an annotation,
+     * in the viewer. Does nothing if it is gone, or if the user picks something else before it is loaded.
+     */
+    async show(commentId: string, parentId: string | null) {
+        const pick = this.dropLink()
+        const isListed = () => this.state.comments.some(({ id }) => id === (parentId ?? commentId))
+        if (!isListed()) await (this.refreshing ?? this.refresh())
+        if (pick !== this.lastPick || !isListed()) return
+
+        const findReply = () => parentId && this.state.replyLists[parentId]?.items.find(({ id }) => id === commentId)
+        if (parentId) {
+            if (!findReply() || !this.state.replyLists[parentId].shown) {
+                this.loadReplies(parentId)
+                await this.repliesLoaded(parentId)
+            }
+            if (pick !== this.lastPick || !findReply()) return
+        }
+
+        this.set({ selectedId: commentId, shows: this.state.shows + 1 })
+        this.linkedMark = this.marks().find((mark) => mark.commentId === commentId)?.viewer_id ?? null
+        this.updateViewer()
+    }
+
+    /** Forgets the link followed last, if what it leads to is not shown yet. */
+    private dropLink(): number {
+        this.linkedMark = null
+        return ++this.lastPick
+    }
+
     /** Selects a comment from the panel: the viewer scrolls to its annotation, if it has one. */
     select(comment: FileComment) {
+        this.dropLink()
         this.set({ selectedId: comment.id })
         if (comment.annotation) this.viewer?.annotation.selectAnnotation(comment.annotation.viewer_id)
     }
@@ -559,6 +622,7 @@ export class CommentsStore {
             // A reply has one mark: a new one takes the place of the one before.
             if (earlier?.saving) parentId = null
             else if (earlier) this.discardDraft(earlier.viewerId)
+            this.dropLink()
             this.set({
                 drafts: [...this.state.drafts, { viewerId: annotationId, parentId, subject: annotation.text, saving: false, error: '' }],
                 selectedId: annotationId,

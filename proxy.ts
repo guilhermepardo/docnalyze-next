@@ -17,8 +17,8 @@ export default async function proxy(req: NextRequest) {
     let renewed: string | undefined
 
     if (session && shouldRefresh(session)) {
-        // On failure keep the current token: it is still valid until expiresAt, and a
-        // concurrent request may already have refreshed it.
+        // On failure keep the current token: it is still valid until expiresAt. A concurrent request may
+        // have refreshed it already: the API then accepts it for JWT_BLACKLIST_GRACE_PERIOD more seconds.
         const next = await refresh(session)
         if (next) {
             session = next

@@ -17,11 +17,14 @@ export default function UploadForm({ rootFolders }: { rootFolders: Result<Folder
     const [refreshing, startRefresh] = useTransition()
     const fileInput = useRef<HTMLInputElement>(null)
 
-    /** From the root folder down; the last one is where files go (the root folder when empty). */
-    const [chosen, setChosen] = useState<ChosenFolder[]>([])
+    const [lastChosen, setChosen] = useState<ChosenFolder[]>([])
     const [uploading, setUploading] = useState(false)
     const [errors, setErrors] = useState<string[]>([])
 
+    // Next.js keeps the choice while the page is hidden, but the folder may be renamed, moved or deleted meanwhile.
+    const isStillListed = rootFolders.ok && rootFolders.data.some(({ path }) => path === lastChosen[0]?.path)
+    /** From the root folder down; the last one is where files go (the root folder when empty). */
+    const chosen = isStillListed ? lastChosen : []
     const destination = chosen.at(-1)
     const lastFolders = destination ? destination.subfolders : rootFolders
     const loading = refreshing || lastFolders === null

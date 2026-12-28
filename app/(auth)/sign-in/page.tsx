@@ -16,6 +16,8 @@ export default function SignIn() {
     const [state, formAction, pending] = useActionState(signIn, undefined);
     const [ allowAction, setAllowAction ] = useState(false);
 
+    const error = Object.values(state?.errors ?? {})[0]?.[0] ?? state?.message;
+
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
@@ -37,7 +39,7 @@ export default function SignIn() {
 
                 <AuthButton text="Sign in" allowClick={allowAction && !pending} />
     
-                {state?.message && !state.errors && <p role="alert" className="text-danger">{state.message}</p>}
+                {error && <p role="alert" className="text-danger">{error}</p>}
             </form>
 
             <AuthOptions>
