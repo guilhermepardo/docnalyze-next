@@ -27,10 +27,10 @@ Configuration is in `.env` (gitignored). `DOCNALYZE_API_URL` is the base every A
 
 The API's JWT is wrapped in an encrypted httpOnly cookie (`lib/session.ts`), so **the browser never has the token**, and every authenticated API call goes through this server:
 
-- **`proxy.ts`** (Next.js 16's name for middleware) only redirects optimistically, and refreshes the token after half its lifetime. Routes are private unless listed in its `AUTH_ROUTES`.
+- **`proxy.ts`** (Next.js 16's name for middleware) only redirects optimistically, and refreshes the token after half its lifetime. Requests sent meanwhile with the old token rely on the API's `JWT_BLACKLIST_GRACE_PERIOD`. The file viewer page pings `/keep-alive` (`lib/keep-session.ts`), since the viewer's own requests skip the proxy. Routes are private unless listed in its `AUTH_ROUTES`.
 - **`lib/dal.ts`**: `verifySession()` / `getUser()` are the checks to rely on in pages, actions and route handlers.
 - **`lib/api.ts`** is the server-only API client. It throws `ApiError`, and redirects to `/session-expired` when the API refuses the token. That route exists because Server Components cannot delete cookies.
-- **`lib/{files,folders,shares,comments}.ts`** hold the typed endpoint functions and their types.
+- **`lib/{files,folders,shares,comments,notifications}.ts`** hold the typed endpoint functions and their types.
 - **Server Actions** wrap calls in `attempt()` (`lib/action-result.ts`), which checks the session and returns a `Result<T>` instead of throwing, since Next.js hides thrown messages in production. Its `messages` argument overrides the API's message per status. The auth actions use their own `AuthState`.
 - **`app/broadcasting/auth` and `app/pdfviewer/[action]`** forward background requests from Echo and the PDF viewer, adding the token. They bypass `lib/api.ts` because a redirect means nothing to those clients, and are excluded from the `proxy.ts` matcher so that parallel requests don't race to refresh the token. A new handler of this kind needs both.
 
@@ -52,8 +52,9 @@ The root layout mounts `components/user-channel.tsx`, the only subscriber to the
 | `.file.upload` | `lib/uploads.ts` |
 | `.file.share` | `lib/file-shares.ts` |
 | `.file.comment` | `lib/file-comments.ts` |
+| `.notification` | `lib/notification-changes.ts` |
 
-Broadcasts sent while disconnected are lost, so reconnecting marks uploads as stalled and reloads comments. Comment changes send the tab's `X-Socket-ID` so that the API doesn't echo them back to it.
+Broadcasts sent while disconnected are lost, so reconnecting marks uploads as stalled and reloads comments and notifications. Comment changes send the tab's `X-Socket-ID` so that the API doesn't echo them back to it.
 
 ### Uploads
 

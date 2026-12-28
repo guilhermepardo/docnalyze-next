@@ -1,7 +1,10 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { FileComment } from '@/lib/comments'
+import { linkedComment, withoutLinkedComment } from '@/lib/file-links'
+import { keepSessionAlive } from '@/lib/keep-session'
 import CommentsPanel from './comments/comments-panel'
 import { CommentsStore } from './comments/comments-store'
 import PdfViewer from './pdf-viewer'
@@ -37,6 +40,17 @@ type FileViewProps = {
 export default function FileView({ fileId, fileName, initialComments }: FileViewProps) {
     const [store] = useState(() => new CommentsStore(fileId, initialComments))
     useEffect(() => store.start(), [store])
+    // The viewer's own requests do not go through proxy.ts, so reading alone would let the session expire.
+    useEffect(keepSessionAlive, [])
+
+    // From a notification, which can also be followed while the file is already open.
+    const searchParams = useSearchParams()
+    useEffect(() => {
+        const comment = linkedComment(searchParams)
+        if (!comment) return
+        store.show(comment.id, comment.parent_id)
+        window.history.replaceState(null, '', withoutLinkedComment(window.location.href))
+    }, [store, searchParams])
 
     const content = useRef<HTMLDivElement>(null)
     const savedShare = useSyncExternalStore(subscribe, savedCommentsShare, () => DEFAULT_COMMENTS_SHARE)
