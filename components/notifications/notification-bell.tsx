@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import LocalDateTime from '@/components/ui/local-date-time'
+import Skeleton from '@/components/ui/skeleton'
 import { viewFileHref } from '@/lib/file-links'
 import { onNotificationsChanged } from '@/lib/notification-changes'
 import type { Notification, NotificationList } from '@/lib/notifications'
@@ -56,7 +57,7 @@ export default function NotificationBell() {
     const [error, setError] = useState('')
     const [loadingOlder, setLoadingOlder] = useState(false)
     const [olderError, setOlderError] = useState('')
-    const listEnd = useRef<HTMLParagraphElement>(null)
+    const listEnd = useRef<HTMLDivElement>(null)
 
     // Requests made while loading share one more load, so a burst of changes takes few requests.
     const loading = useRef<Promise<void> | null>(null)
@@ -209,7 +210,12 @@ export default function NotificationBell() {
                         <button type="button" onClick={load} className="cursor-pointer underline">Try again</button>
                     </p>
                 )}
-                {!list && !error && <p role="status" className="px-4 py-3 text-sm opacity-75">Loading notifications…</p>}
+                {!list && !error && (
+                    <div role="status">
+                        <span className="sr-only">Loading notifications…</span>
+                        <NotificationsSkeleton count={4} />
+                    </div>
+                )}
                 {list?.notifications.length === 0 && (
                     <p className="px-4 py-3 text-sm opacity-75">Nothing yet. Files shared with you and new comments show up here.</p>
                 )}
@@ -230,10 +236,31 @@ export default function NotificationBell() {
                     </p>
                 )}
                 {list?.has_more && !olderError && (
-                    <p ref={listEnd} role="status" className="px-4 py-3 text-center text-sm opacity-75">Loading older notifications…</p>
+                    <div ref={listEnd} role="status" className="border-t border-border">
+                        <span className="sr-only">Loading older notifications…</span>
+                        <NotificationsSkeleton count={2} />
+                    </div>
                 )}
             </div>
         </>
+    )
+}
+
+/** In the shape of {@link NotificationLink}: unread dot, two lines of text, and date. */
+function NotificationsSkeleton({ count }: { count: number }) {
+    return (
+        <div aria-hidden="true">
+            {['w-3/5', 'w-2/5', 'w-3/4', 'w-1/2'].slice(0, count).map((width) => (
+                <div key={width} className="flex gap-3 border-b border-border px-4 py-3 last:border-b-0">
+                    <Skeleton className="mt-1.5 size-2 shrink-0 rounded-full" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 py-0.5">
+                        <Skeleton className="h-3.5 w-full" />
+                        <Skeleton className={`h-3.5 ${width}`} />
+                        <Skeleton className="h-3 w-24" />
+                    </div>
+                </div>
+            ))}
+        </div>
     )
 }
 

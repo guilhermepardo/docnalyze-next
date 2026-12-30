@@ -21,6 +21,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { CommentsStore } from './comments/comments-store'
+import ViewerSkeleton from './viewer-skeleton'
 
 registerLicense(process.env.NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY ?? '')
 
@@ -52,6 +53,8 @@ export default function SyncfusionViewer({ fileId, fileName, comments }: Syncfus
     const router = useRouter()
     const container = useRef<HTMLDivElement>(null)
     const [error, setError] = useState('')
+    /** Until the document opens or fails to, which includes asking for its password. */
+    const [loading, setLoading] = useState(true)
 
     // Not Syncfusion's React component: Next.js hides visited pages rather than unmounting them, then
     // runs their effects again when they are shown, so the viewer must be easy to destroy and recreate.
@@ -101,9 +104,16 @@ export default function SyncfusionViewer({ fileId, fileName, comments }: Syncfus
             },
             enableCommentPanel: false,
             enablePageOrganizer: false,
-            documentLoad: () => setError(''),
-            documentLoadFailed: () => setError(`Could not open "${fileName}". The file may not be a valid PDF.`),
+            documentLoad: () => {
+                setError('')
+                setLoading(false)
+            },
+            documentLoadFailed: () => {
+                setError(`Could not open "${fileName}". The file may not be a valid PDF.`)
+                setLoading(false)
+            },
             ajaxRequestFailed: ({ errorStatusCode, errorMessage }) => {
+                setLoading(false)
                 // Clears the cookie and leads to /sign-in, as lib/api.ts does.
                 if (errorStatusCode === 401) router.replace('/session-expired')
                 else setError(describeFailure(fileName, errorStatusCode, errorMessage))
@@ -140,14 +150,19 @@ export default function SyncfusionViewer({ fileId, fileName, comments }: Syncfus
             detachComments()
             viewer.destroy()
             element.remove()
+            setLoading(true) // The next one starts over.
         }
     }, [fileId, fileName, router, comments])
 
     return (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {error && <p role="alert" className="mb-4 text-danger wrap-anywhere">{error}</p>}
-            {/* Its pages are wider than it until it is refitted after a resize. */}
-            <div ref={container} className="min-h-0 min-w-0 flex-1 overflow-hidden" />
+            {/* Its pages are wider than it until it is refitted after a resize. Isolated: its own layers stay under the floating chat. */}
+            <div className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col">
+                <div ref={container} className="isolate min-h-0 min-w-0 flex-1 overflow-hidden" />
+                {/* Over the viewer rather than instead of it: it measures its element as it starts. */}
+                {loading && <ViewerSkeleton className="absolute inset-0" />}
+            </div>
         </div>
     )
 }

@@ -24,6 +24,11 @@ export function viewFileHref(id: string, name: string, from: FileOrigin, comment
     return `${href}&comment=${encodeURIComponent(comment.id)}${comment.parent_id ? `&parent=${encodeURIComponent(comment.parent_id)}` : ''}`
 }
 
+/** Whether a path is that of the page that shows a file. */
+export function isFileViewPath(pathname: string): boolean {
+    return /^\/documents\/[^/]+\/view$/.test(pathname)
+}
+
 /** The comment a file's URL leads to, if any. */
 export function linkedComment(params: URLSearchParams): LinkedComment | null {
     const id = params.get('comment')

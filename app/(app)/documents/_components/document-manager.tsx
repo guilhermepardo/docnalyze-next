@@ -8,6 +8,7 @@ import { ACCEPTED_FILES, uploadFiles } from '../../upload/upload-files'
 import { changeFolderPath, moveFileTo } from '../actions'
 import { DocumentsStore, isLoaded, UNREACHABLE, useDocuments } from '../documents-store'
 import { type DocumentRow, type FolderRow, toLines, type Tree } from '../rows'
+import { DocumentsTableSkeleton } from './documents-skeleton'
 import DocumentsTable from './documents-table'
 import FolderDialog, { type FolderDialogProps } from './folder-dialog'
 
@@ -113,7 +114,7 @@ export default function DocumentManager({ initial }: { initial: Result<Tree> }) 
                     )}
                 </p>
             )}
-            {!loaded && !documents.error && <p role="status">Loading…</p>}
+            {!loaded && !documents.error && <DocumentsTableSkeleton />}
 
             {uploadErrors.length > 0 && (
                 <ul role="alert" className="mb-4 text-danger">

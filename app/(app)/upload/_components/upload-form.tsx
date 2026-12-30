@@ -8,6 +8,7 @@ import type { FolderOption } from '@/lib/folders'
 import { listSubfolders } from '../actions'
 import { ACCEPTED_FILES, uploadFiles } from '../upload-files'
 import FolderSelect from './folder-select'
+import FolderSelectSkeleton from './folder-select-skeleton'
 
 /** A folder picked in one of the dropdowns; `subfolders` is null until they are loaded. */
 type ChosenFolder = FolderOption & { subfolders: Result<FolderOption[]> | null }
@@ -66,7 +67,8 @@ export default function UploadForm({ rootFolders }: { rootFolders: Result<Folder
     return (
         <>
             <div className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-2">
-                {levels.map(({ name, folders }, level) => (
+                {/* Refreshing loads the root folder's dropdown again, the only one there is then. */}
+                {!refreshing && levels.map(({ name, folders }, level) => (
                     <FolderSelect
                         key={chosen[level - 1]?.path ?? ''}
                         label={name === null ? 'Upload to' : `Subfolder of "${name}"`}
@@ -77,6 +79,7 @@ export default function UploadForm({ rootFolders }: { rootFolders: Result<Folder
                         onChange={(folder) => chooseFolder(level, folder)}
                     />
                 ))}
+                {loading && <FolderSelectSkeleton />}
 
                 <input
                     ref={fileInput}
@@ -94,7 +97,7 @@ export default function UploadForm({ rootFolders }: { rootFolders: Result<Folder
 
             <p className="mb-4 text-sm opacity-75">PDF files, up to 20 MB each.</p>
 
-            {loading && <p role="status" className="mb-4 opacity-75">Loading folders…</p>}
+            <p role="status" className="sr-only">{loading && 'Loading folders…'}</p>
 
             {!loading && lastFolders?.ok === false && (
                 <p role="alert" className="mb-4 flex flex-wrap items-center gap-2 text-danger">

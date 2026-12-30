@@ -35,6 +35,8 @@ export type TreeLine = { depth: number, parent: FolderRow | null } & (
     | { type: 'file', row: FileRow, upload?: TrackedUpload }
     /** A file on its way: the API has not listed it yet. */
     | { type: 'upload', upload: TrackedUpload }
+    /** In place of an open folder's contents, until they are loaded. */
+    | { type: 'loading' }
     /** In place of an open folder's contents. */
     | { type: 'note', text: string }
 )
@@ -51,7 +53,7 @@ export function toLines({ tree, openIds, settledUploadIds }: TreeState, uploads:
 
     function linesIn(parent: FolderRow | null, depth: number): TreeLine[] {
         const rows = tree[parent?.id ?? ROOT_ID]
-        if (!rows) return [{ type: 'note', text: 'Loading…', parent, depth }]
+        if (!rows) return [{ type: 'loading', parent, depth }]
 
         const listed = new Set(rows.map((row) => row.kind === 'file' && row.uploadId))
         const pending = uploads.filter(({ id, folder }) =>

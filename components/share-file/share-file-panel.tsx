@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Button from '@/components/ui/button'
 import FileIcon from '@/components/ui/file-icon'
+import Skeleton from '@/components/ui/skeleton'
 import type { FileUser } from '@/lib/files'
 import { fullName } from '@/lib/user-names'
 import { findUsers, listContacts, listSharedUsers, removeShare, share } from './actions'
@@ -114,6 +115,8 @@ export default function ShareFilePanel({ file, onClose }: ShareFilePanelProps) {
         ? contacts.filter((user) => !isShared(user))
         : answer?.users ?? contacts.filter((user) => matches(user, text))
 
+    const loadingUsers = text ? searchesEveryone && !answer : contactsState === 'loading'
+
     function changeQuery(value: string) {
         setQuery(value)
         const next = value.trim()
@@ -203,9 +206,14 @@ export default function ShareFilePanel({ file, onClose }: ShareFilePanelProps) {
                                 />
                             ))}
                         </ul>
-                    ) : !sharesError && (
-                        <p role="status" className="mt-1 text-sm">{sharedUsers ? 'Not shared with anyone yet.' : 'Loading…'}</p>
-                    )}
+                    ) : !sharesError && (sharedUsers ? (
+                        <p role="status" className="mt-1 text-sm">Not shared with anyone yet.</p>
+                    ) : (
+                        <div role="status" className="mt-1">
+                            <span className="sr-only">Loading who the file is shared with…</span>
+                            <UserRowsSkeleton count={2} />
+                        </div>
+                    ))}
                 </section>
 
                 <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-6">
@@ -233,7 +241,7 @@ export default function ShareFilePanel({ file, onClose }: ShareFilePanelProps) {
                     <div className="mt-3"><Button variant="secondary" size="sm" onClick={retry}>Try again</Button></div>
                 )}
 
-                <p role="status" className="mt-4 text-sm wrap-anywhere opacity-75 empty:hidden">{statusText()}</p>
+                <p role="status" className={loadingUsers ? 'sr-only' : 'mt-4 text-sm wrap-anywhere opacity-75 empty:hidden'}>{statusText()}</p>
 
                 {shownUsers.length > 0 && (
                     <ul aria-label="Users" className="mt-2">
@@ -249,13 +257,15 @@ export default function ShareFilePanel({ file, onClose }: ShareFilePanelProps) {
                         ))}
                     </ul>
                 )}
+                {/* After the contacts that match already, if any. */}
+                {loadingUsers && <div className="mt-2"><UserRowsSkeleton count={shownUsers.length > 0 ? 1 : 3} /></div>}
             </div>
         </aside>
     )
 
     function statusText(): string {
         if (!text) {
-            if (contactsState === 'loading') return 'Loading…'
+            if (contactsState === 'loading') return 'Loading your contacts…'
             if (shownUsers.length > 0) return 'Your contacts'
             if (contactsState === 'idle' || contactsError) return ''
             if (contacts.length > 0) return 'This file is shared with all your contacts.'
@@ -301,6 +311,24 @@ function UserRow({ user, fileName, isShared, pending, onToggle }: UserRowProps) 
                 </Button>
             )}
         </li>
+    )
+}
+
+/** In the shape of {@link UserRow}: initial, name over email, and button. */
+function UserRowsSkeleton({ count }: { count: number }) {
+    return (
+        <div aria-hidden="true">
+            {['w-3/5', 'w-2/5', 'w-1/2'].slice(0, count).map((width) => (
+                <div key={width} className="flex items-center gap-3 p-2">
+                    <Skeleton className="size-8 shrink-0 rounded-full" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+                        <Skeleton className={`h-4 ${width}`} />
+                        <Skeleton className="h-3 w-4/5" />
+                    </div>
+                    <Skeleton className="h-8 w-24 shrink-0" />
+                </div>
+            ))}
+        </div>
     )
 }
 

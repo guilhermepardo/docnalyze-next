@@ -5,8 +5,12 @@ import Button from '@/components/ui/button'
 import type { FileComment } from '@/lib/comments'
 import CommentEntry from './comment-entry'
 import CommentForm from './comment-form'
+import CommentSkeleton from './comment-skeleton'
 import type { AnnotationDraft, CommentsStore, ReplyList } from './comments-store'
 import Quote from './quote'
+
+/** The last line of each reply's skeleton; there are as many as replies, up to these. */
+const SKELETON_LINES = ['w-3/4', 'w-1/2', 'w-2/3']
 
 type CommentThreadProps = {
     store: CommentsStore
@@ -41,11 +45,17 @@ export default function CommentThread({ store, comment, replies, replyDraft, sel
                     onClick={(e) => { e.stopPropagation(); store.toggleReplies(comment.id) }}
                     className="cursor-pointer self-start rounded-sm text-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-ring"
                 >
-                    {replies?.shown ? 'Hide replies' : replies?.loading ? 'Loading replies…' : `Show replies (${comment.reply_count})`}
+                    {replies?.shown ? 'Hide replies' : `Show replies (${comment.reply_count})`}
                 </button>
             )}
             {replies?.error && <p role="alert" className="text-sm wrap-anywhere text-danger">{replies.error}</p>}
 
+            {replies?.loading && !replies.shown && (
+                <div role="status" className="flex flex-col gap-3 border-l border-border pl-3">
+                    <span className="sr-only">Loading replies…</span>
+                    {SKELETON_LINES.slice(0, comment.reply_count).map((lastLine) => <CommentSkeleton key={lastLine} lastLine={lastLine} />)}
+                </div>
+            )}
             {replies?.shown && (
                 <ul aria-label="Replies" onClick={(e) => e.stopPropagation()} className="flex cursor-default flex-col gap-3 border-l border-border pl-3">
                     {replies.items.map((reply) => (

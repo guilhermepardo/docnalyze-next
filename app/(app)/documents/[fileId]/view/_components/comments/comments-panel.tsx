@@ -2,8 +2,8 @@
 
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Button from '@/components/ui/button'
-import Skeleton from '@/components/ui/skeleton'
 import CommentForm from './comment-form'
+import CommentSkeleton from './comment-skeleton'
 import CommentThread from './comment-thread'
 import type { CommentsStore } from './comments-store'
 import Quote from './quote'
@@ -98,20 +98,13 @@ export default function CommentsPanel({ store, className, style }: { store: Comm
     )
 }
 
-/** Stands in for the first comments, in the shape of a thread: author and date, text, and buttons. */
 function CommentsSkeleton() {
     return (
         <div role="status" className="flex flex-col gap-3">
             <span className="sr-only">Loading comments…</span>
             {['w-3/4', 'w-1/2', 'w-2/3'].map((lastLine) => (
-                <div key={lastLine} className="flex flex-col gap-3 rounded-md border border-border bg-background p-3">
-                    <div className="flex items-center gap-2">
-                        <Skeleton className="h-4 w-24" />
-                        <Skeleton className="h-3 w-28" />
-                    </div>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className={`h-4 ${lastLine}`} />
-                    <Skeleton className="size-5" />
+                <div key={lastLine} className="rounded-md border border-border bg-background p-3">
+                    <CommentSkeleton lastLine={lastLine} />
                 </div>
             ))}
         </div>

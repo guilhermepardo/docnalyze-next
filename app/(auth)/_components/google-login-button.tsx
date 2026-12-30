@@ -2,7 +2,7 @@
 
 import { GoogleLogin, GoogleOAuthProvider, useGoogleOAuth } from "@react-oauth/google";
 import { useState, useTransition } from "react";
-import { ClipLoader } from "react-spinners";
+import Skeleton from "@/components/ui/skeleton";
 import { signInWithGoogle } from "../actions";
 
 function GoogleButton({ mode, scriptFailed }: { mode: 'signin' | 'signup'; scriptFailed: boolean }) {
@@ -19,8 +19,9 @@ function GoogleButton({ mode, scriptFailed }: { mode: 'signin' | 'signup'; scrip
     }
 
     if (!scriptLoadedSuccessfully)
-        return <div className="flex min-h-11 items-center justify-center">
-            <ClipLoader size={24} aria-label="Loading Google sign-in" />
+        return <div role="status" className="min-h-11">
+            <span className="sr-only">Loading Google sign-in…</span>
+            <Skeleton className="h-10 w-88 max-w-full" />
         </div>;
 
     const loginText = mode == 'signin' ? 'signin_with' : 'signup_with';

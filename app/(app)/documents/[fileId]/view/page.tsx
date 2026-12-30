@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import ShareFileButton from '@/components/share-file/share-file-button'
 import ShareFileProvider from '@/components/share-file/share-file-provider'
 import Skeleton from '@/components/ui/skeleton'
+import ViewerSkeleton from './_components/viewer-skeleton'
 import { getComments } from '@/lib/comments'
 import { verifySession } from '@/lib/dal'
 import { backLink } from '@/lib/file-links'
@@ -11,9 +12,10 @@ import FileView from './_components/file-view'
 
 export default function ViewFile({ params, searchParams }: PageProps<'/documents/[fileId]/view'>) {
     return (
-        <main className="flex h-full min-h-96 flex-col py-4">
+        // The mark hides the sidebar while the page loads: see sidebar-visibility.tsx.
+        <main data-file-view className="flex h-full min-h-96 flex-col py-4">
             <ShareFileProvider>
-                <Suspense fallback={<><Skeleton className="mb-4 h-8 w-72 max-w-full" /><Skeleton className="min-h-0 flex-1" /></>}>
+                <Suspense fallback={<><Skeleton className="mb-4 h-8 w-72 max-w-full" /><ViewerSkeleton className="flex-1" /></>}>
                     <OpenedFile params={params} searchParams={searchParams} />
                 </Suspense>
             </ShareFileProvider>

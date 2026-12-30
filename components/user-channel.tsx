@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { resetChat } from '@/lib/chat-view'
 import { disconnectEcho, getEcho } from '@/lib/echo'
 import { notifyFileCommentChanged } from '@/lib/file-comments'
 import { notifyFileShareChanged } from '@/lib/file-shares'
@@ -39,6 +40,7 @@ export default function UserChannel({ userId }: { userId: string }) {
             stopWatching?.()
             disconnectEcho()
             resetUploads()
+            resetChat()
         }
     }, [userId])
 

@@ -1,8 +1,10 @@
 import { unstable_rethrow } from 'next/navigation'
 import { signOut } from '@/app/(auth)/actions'
+import ChatButton from '@/components/chat-button'
 import NotificationBell from '@/components/notifications/notification-bell'
 import { getOptionalUser, getOptionalUserId } from '@/lib/dal'
 import NavbarLink from './navbar-link'
+import Skeleton from './skeleton'
 
 const NAV_CLASS = 'flex flex-wrap items-center gap-2'
 
@@ -15,9 +17,11 @@ export default async function AccountNav() {
         <nav aria-label="Account" className={NAV_CLASS}>
             {userId ? (
                 <>
+                    <ChatButton />
                     {/* The key starts over for another user. */}
                     <NotificationBell key={userId} />
-                    {firstName && <span className="px-2 py-1">{firstName}</span>}
+                    {/* Phones have no room for it beside the buttons. */}
+                    {firstName && <span className="px-2 py-1 max-sm:hidden">{firstName}</span>}
                     <form action={signOut}>
                         <button
                             type="submit"
@@ -48,7 +52,13 @@ async function readFirstName(): Promise<string | null> {
     }
 }
 
-/** Holds the row's height while the session is read, without flashing the signed-out links. */
+/** Stands in for the links and buttons while the session is read: signed in or not, which is not known yet. */
 export function AccountNavFallback() {
-    return <nav aria-label="Account" aria-busy="true" className={`${NAV_CLASS} min-h-9`} />
+    return (
+        <nav aria-label="Account" aria-busy="true" className={`${NAV_CLASS} min-h-9`}>
+            {/* The usual gray would hardly show on the bar. */}
+            <Skeleton className="h-6 w-16 bg-nav-hover!" />
+            <Skeleton className="h-6 w-16 bg-nav-hover!" />
+        </nav>
+    )
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type DragEvent, type MouseEvent, startTransition, useCallback, useLayoutEffect, useOptimistic, useState } from 'react'
+import { type DragEvent, Fragment, type MouseEvent, startTransition, useCallback, useLayoutEffect, useOptimistic, useState } from 'react'
 import { useShareFile } from '@/components/share-file/share-file-provider'
 import ContextMenu from '@/components/ui/context-menu'
 import FileIcon from '@/components/ui/file-icon'
@@ -14,6 +14,7 @@ import { viewFileHref } from '@/lib/file-links'
 import type { TrackedUpload } from '@/lib/uploads'
 import type { DocumentRow, FileRow, FolderRow, TreeLine } from '../rows'
 import { DOCUMENTS_COLUMNS } from './documents-columns'
+import { DocumentCellsSkeleton } from './documents-skeleton'
 
 type DocumentsTableProps = {
     lines: TreeLine[]
@@ -148,6 +149,17 @@ export default function DocumentsTable({
             >
                 <TableFrame columns={DOCUMENTS_COLUMNS}>
                     {lines.map((line, index) => {
+                        if (line.type === 'loading') {
+                            return (
+                                <Fragment key={`loading:${line.parent?.id}`}>
+                                    {['w-2/5', 'w-1/2'].map((width) => (
+                                        <tr key={width} data-line={index} aria-hidden="true" className={ROW_CLASS}>
+                                            <DocumentCellsSkeleton nameWidth={width} depth={line.depth} />
+                                        </tr>
+                                    ))}
+                                </Fragment>
+                            )
+                        }
                         if (line.type === 'note') {
                             return (
                                 <tr key={`note:${line.parent?.id}`} data-line={index} className={ROW_CLASS}>
@@ -228,6 +240,7 @@ export default function DocumentsTable({
                     })}
                 </TableFrame>
             </div>
+            <p role="status" className="sr-only">{lines.some(({ type }) => type === 'loading') && 'Loading the folder…'}</p>
 
             {dragged && (
                 <p className="pointer-events-none fixed bottom-6 left-1/2 z-10 max-w-[90vw] -translate-x-1/2 truncate rounded-md border border-border bg-background px-4 py-2 shadow-lg">
@@ -253,10 +266,10 @@ function isRefused({ status }: TrackedUpload): boolean {
 
 function lineId(line: TreeLine): string {
     if (line.type === 'upload') return line.upload.id
-    return line.type === 'note' ? '' : line.row.id
+    return 'row' in line ? line.row.id : ''
 }
 
 function lineName(line: TreeLine): string {
     if (line.type === 'upload') return line.upload.name
-    return line.type === 'note' ? '' : line.row.name
+    return 'row' in line ? line.row.name : ''
 }

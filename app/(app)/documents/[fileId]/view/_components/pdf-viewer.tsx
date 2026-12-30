@@ -1,12 +1,12 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import Skeleton from '@/components/ui/skeleton'
+import ViewerSkeleton from './viewer-skeleton'
 
 /** Browser only, and in its own bundle: Syncfusion's viewer is large and needs the DOM. */
 const PdfViewer = dynamic(() => import('./syncfusion-viewer'), {
     ssr: false,
-    loading: () => <Skeleton className="min-h-0 flex-1" />,
+    loading: () => <ViewerSkeleton className="flex-1" />,
 })
 
 export default PdfViewer
